@@ -205,16 +205,18 @@ export function buildPropertyWhere(params: PropertyFilterParams): Prisma.Propert
 }
 
 export function buildPropertyOrderBy(sort?: string): Prisma.PropertyOrderByWithRelationInput[] {
+  // `id` breaks ties so pages never overlap or skip rows with equal sort values.
+  const tieBreak: Prisma.PropertyOrderByWithRelationInput = { id: "asc" };
   switch (sort) {
     case "price_asc":
-      return [{ price: "asc" }];
+      return [{ price: "asc" }, tieBreak];
     case "price_desc":
-      return [{ price: "desc" }];
+      return [{ price: "desc" }, tieBreak];
     case "popular":
-      return [{ viewCount: "desc" }];
+      return [{ viewCount: "desc" }, tieBreak];
     case "newest":
     default:
-      return [{ listedAt: "desc" }];
+      return [{ listedAt: "desc" }, tieBreak];
   }
 }
 

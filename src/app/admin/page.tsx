@@ -65,15 +65,22 @@ export default function AdminPage() {
   const fetchProperties = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(apiUrl("/api/properties?limit=100"), {
-        credentials: "include",
-      });
-      if (res.status === 401) {
-        setAuthState("unauthed");
-        return;
+      // Load every page so the dashboard lists all properties, however many there are.
+      const all: Property[] = [];
+      for (let page = 1; ; page++) {
+        const res = await fetch(apiUrl(`/api/properties?limit=100&page=${page}`), {
+          credentials: "include",
+        });
+        if (res.status === 401) {
+          setAuthState("unauthed");
+          return;
+        }
+        if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+        const json = await res.json();
+        all.push(...(json.data ?? []));
+        if (page >= (json.pages ?? 1)) break;
       }
-      const json = await res.json();
-      setProperties(json.data ?? []);
+      setProperties(all);
     } catch { toast.error("Failed to load properties"); }
     finally { setLoading(false); }
   }, []);
