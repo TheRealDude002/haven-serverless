@@ -1,0 +1,162 @@
+// Haven Real Estate — Prisma schema (PostgreSQL — Neon / Vercel Postgres)
+// Primitives only (no lists). JSON fields used for arrays.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")      // pooled connection (runtime)
+  directUrl = env("DIRECT_URL")        // direct connection (migrations / db push)
+}
+
+model Property {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  description     String @db.Text
+  price           Int      // USD base
+  currency        String   @default("USD")
+  type            String   // buy | rent | new-development
+  propertyType    String
+  city            String   // london | new-york | dubai
+  neighbourhood   String   // slug
+  neighbourhoodName String
+  address         String
+  beds            Int
+  baths           Int
+  sqft            Int
+  floor           Int?
+  totalFloors     Int?
+  furnished       Int      @default(0) // 0/1
+  parking         Int      @default(0)
+  garden          Int      @default(0)
+  petFriendly     Int      @default(0)
+  newBuild        Int      @default(0)
+  images          String   // JSON array of URLs
+  floorplan       String?
+  features        String   // JSON array of strings
+  nearbyAmenities String   // JSON array of {type,name,distance,icon}
+  agentId         String
+  isFeatured      Int      @default(0)
+  viewCount       Int      @default(0)
+  listedAt        DateTime @default(now())
+  status          String   @default("active")
+  // New development extras
+  devStatus       String?  // coming-soon | selling-now | sold-out
+  developer       String?
+  percentSold     Int?
+  completionDate  String?
+  paymentPlan     String?  // JSON array
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([city])
+  @@index([type])
+  @@index([neighbourhood])
+  @@index([isFeatured])
+}
+
+model Agent {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  name            String
+  title           String
+  city            String
+  bio             String
+  photo           String
+  phone           String
+  email           String
+  languages       String   // JSON array
+  specialisations String   // JSON array
+  yearsExperience Int      @default(0)
+  totalSales      Int      @default(0)
+  avgSalePrice    Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Neighbourhood {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  name            String
+  city            String
+  image           String
+  avgPricePerSqft Int
+  priceTrendPct   Int
+  trendUp         Int      @default(1)
+  walkScore       Int
+  transportLinks  String   // JSON array
+  description     String
+  localGuide      String   // JSON object {eating,shopping,schools,parks}
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model BlogPost {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  excerpt     String
+  body        String @db.Text
+  category    String
+  thumbnail   String
+  author      String
+  authorRole  String
+  publishedAt DateTime @default(now())
+  readTimeMins Int     @default(5)
+  tags        String   // JSON array
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  category  String
+  question  String
+  answer    String @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([category])
+}
+
+model Enquiry {
+  id            String   @id @default(cuid())
+  propertySlug  String?
+  propertyTitle String?
+  name          String
+  email         String
+  phone         String?
+  message       String @db.Text
+  viewingDate   String?
+  source        String   @default("website")
+  createdAt     DateTime @default(now())
+}
+
+model ContactMessage {
+  id            String   @id @default(cuid())
+  name          String
+  email         String
+  phone         String?
+  cityOfInterest String?
+  message       String
+  createdAt     DateTime @default(now())
+}
+
+// ============================================================
+// Haven AI — rate limiting per browser fingerprint.
+// Rolling 24h window: count resets when windowStart is older
+// than 24h. lookup key = fingerprint (unique).
+// ============================================================
+model AiUsage {
+  id          String   @id @default(cuid())
+  fingerprint String   @unique
+  count       Int      @default(0)
+  windowStart DateTime @default(now())
+  lastMessage String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
