@@ -30,7 +30,8 @@ export async function GET(req: NextRequest) {
   };
 
   const page = Math.max(1, Number(params.page ?? "1"));
-  const limit = Math.min(60, Math.max(1, Number(params.limit ?? "12")));
+  // Cap matches the admin dashboard's request (limit=100) so it can list every property.
+  const limit = Math.min(100, Math.max(1, Number(params.limit ?? "12")));
   const where = buildPropertyWhere(params);
   const orderBy = buildPropertyOrderBy(params.sort);
 
