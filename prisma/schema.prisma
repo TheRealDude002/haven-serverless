@@ -8,7 +8,7 @@ generator client {
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")      // pooled connection (runtime)
-  directUrl = env("DIRECT_URL")        // direct connection (migrations / db push)
+  directUrl = env("DATABASE_URL_UNPOOLED")       // direct connection (migrations / db push)
 }
 
 model Property {

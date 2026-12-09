@@ -18,7 +18,7 @@ What changed from the original two-part app (Next.js frontend + Express/MongoDB 
 
 1. Create a Postgres database (Vercel Storage → Neon is the easiest).
 2. Import this repo in Vercel and set the environment variables from `.env.example`
-   (`DATABASE_URL`, `DIRECT_URL`, `ADMIN_TOKEN`, optionally `GEMINI_API_KEY`).
+   (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `ADMIN_TOKEN`, optionally `GEMINI_API_KEY`).
 3. Create the tables and seed the data once, from your machine, with the same env vars:
 
    ```bash
